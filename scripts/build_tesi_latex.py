@@ -40,7 +40,7 @@ FRONT = OUT_DIR / "frontespizio.tex"
 # sezioni (numero nel titolo Markdown) in cui ogni figura ha una pagina tutta per sé
 FULL_PAGE_SECTIONS = {"5.4"}
 # nome dei file finali da consegnare (PDF qui, .docx in build_tesi_docx.py), per sorgente Markdown
-DELIVERABLE_NAMES = {"TESI_kellybench": "Malservigi_Tesi_KellyBench"}
+DELIVERABLE_NAMES = {"TESI_kellybench": "malservigi_federico_tesi"}
 # sezioni che cominciano su una pagina nuova
 NEW_PAGE_SECTIONS = {"4.3", "7.2"}
 DEFAULT_TECTONIC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "tectonic" / "tectonic.exe"

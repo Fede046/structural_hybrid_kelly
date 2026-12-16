@@ -1,6 +1,6 @@
 """Genera la tesi in Word (.docx) dal Markdown, con la stessa impaginazione del PDF di build_tesi_latex.py.
 
-thesis/TESI_kellybench.md -> thesis/Malservigi_Tesi_KellyBench.docx (nome in DELIVERABLE_NAMES di build_tesi_latex.py)
+thesis/TESI_kellybench.md -> thesis/malservigi_federico_tesi.docx (nome in DELIVERABLE_NAMES di build_tesi_latex.py)
 
 - Frontespizio Unibo con i dati di thesis/latex/frontespizio_kellybench.tex, poi Abstract e Indice con
   numeri di pagina romani; i capitoli ripartono da 1 in numeri arabi.

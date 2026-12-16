@@ -37,8 +37,14 @@ data/raw/E0/*
 docs/
 .obsidian/
 
-# Uscite della compilazione della tesi (scripts/build_tesi_latex.py)
-thesis/latex/TESI_unibo.*
+# Uscite della compilazione della tesi (scripts/build_tesi_latex.py, build_tesi_docx.py).
+# Il PDF finale thesis/malservigi_federico_tesi.pdf invece è versionato.
+thesis/latex/TESI*_unibo.*
+thesis/malservigi_federico_tesi.docx
+
+# File personali della tesi, mai pubblicati: ringraziamenti, bozze, mail, vecchie slide
+thesis/latex/ringraziamenti.tex
+thesis/archivio_privato/
 
 # Uscite per seed di S10 (decisione S10), compresse e non versionate
 results/raw/

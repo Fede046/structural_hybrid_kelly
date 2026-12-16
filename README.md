@@ -1,7 +1,23 @@
 # structural-hybrid-kelly
 
-Codice di ricerca per una tesi sul criterio di Kelly in presenza di cambiamenti strutturali.
-Il progetto studia il criterio in forma analitica e simulata, e lo applica alle partite di
+Codice di ricerca della tesi di laurea triennale in Informatica per il Management (Università di Bologna, A.A. 2025/2026, relatore Prof. Marco Roccetti):
+
+**Dalla rovina alla ricalibrazione: una verifica di KellyBench con il framework Structural-Hybrid**, di Federico Malservigi.
+
+Il lavoro è concluso: la tesi è stata discussa e la repository è nello stato finale.
+
+| | |
+|---|---|
+| Tesi (PDF) | [`thesis/malservigi_federico_tesi.pdf`](thesis/malservigi_federico_tesi.pdf) |
+| Presentazione della discussione | [`thesis/federico.malservigi.presentazione.tesi.pdf`](thesis/federico.malservigi.presentazione.tesi.pdf) |
+| Sorgente della tesi | [`thesis/TESI_kellybench.md`](thesis/TESI_kellybench.md) (il PDF si ricostruisce con `scripts/build_tesi_latex.py`, vedi [La tesi](#la-tesi)) |
+| Script della tesi | `scripts/us_c41_*.py` … `us_c51_*.py`, vedi [La tesi finale: KellyBench](#la-tesi-finale-kellybench) |
+
+KellyBench (Grady et al., 2026) fa scommettere agenti basati su modelli linguistici su un'intera stagione di Premier League, e quasi tutti perdono capitale. La tesi rifà la prova con un agente che decide sempre secondo la regola, un modello Elo-Davidson che punta il Kelly pieno, e gli aggiunge il framework Structural-Hybrid: un supervisore che dà l'allarme quando gli errori recenti del modello rispetto al mercato peggiorano, e un ricalibratore che con la scomposizione di Blinder-Oaxaca distingue un errore nei dati da un errore strutturale e, nel secondo caso, ristima il modello. Le 21 stagioni dal 2003-04 al 2023-24 si giocano ciascuna calibrando solo sulle stagioni precedenti.
+
+## Storia del progetto
+
+Prima della tesi finale il progetto ha seguito un impianto più ampio, che resta nel codice e nei risultati ed è descritto nel resto di questo README. La sua tesi è [`thesis/TESI.md`](thesis/TESI.md), una versione precedente non discussa. Il criterio di Kelly vi è studiato in forma analitica e simulata e applicato alle partite di
 Premier League (divisione E0, stagioni dal 1993-94 al 2023-24) con quote B365 pre-partita.
 
 L'impianto segue lo schema del relatore e ha tre moduli:
@@ -9,11 +25,13 @@ L'impianto segue lo schema del relatore e ha tre moduli:
 - **Modulo 2, il supervisore**: monitora i residui δ = ln p̂ − ln q con l'ANOVA sulla media e l'ANOVA sulla dispersione (il test di Brown-Forsythe) e dà l'allarme.
 - **Modulo 3, il ricalibratore**: con la scomposizione di Oaxaca-Blinder distingue un errore nei dati da un degrado strutturale e ne ricava la frazione di Kelly λ.
 
-Nel codice il nome è storico: `shk.model.module2` contiene Oaxaca-Blinder. Lo schema è l'agente C3 (`shk.model.agent_c`). La tesi è in `thesis/TESI.md`; il PDF impaginato si costruisce con `scripts/build_tesi_latex.py` (vedi [La tesi](#la-tesi)).
+Nel codice il nome è storico: `shk.model.module2` contiene Oaxaca-Blinder. Lo schema è l'agente C3 (`shk.model.agent_c`).
 
-La versione definitiva dello schema è l'agente `F` di `shk.model.main_version`: allarme contro la stagione di calibrazione, soglie per stagione, diagnosi di Oaxaca-Blinder a due termini, e una puntata che dipende solo dalla diagnosi del giorno (0,25 del Kelly senza allarme, 0,19 dopo un errore nei dati, 0,10 dopo un errore strutturale, ogni riduzione finché dura l'allarme). Le versioni precedenti restano come varianti: le prime (C3, C3_stop, C3_and, C3_ref) e `M`, che dopo un errore strutturale non punta più fino a fine stagione ed è stata la versione principale fino al 2026-11-20.
+In quella versione lo schema definitivo è l'agente `F` di `shk.model.main_version`: allarme contro la stagione di calibrazione, soglie per stagione, diagnosi di Oaxaca-Blinder a due termini, e una puntata che dipende solo dalla diagnosi del giorno (0,25 del Kelly senza allarme, 0,19 dopo un errore nei dati, 0,10 dopo un errore strutturale, ogni riduzione finché dura l'allarme). Le versioni precedenti restano come varianti: le prime (C3, C3_stop, C3_and, C3_ref) e `M`, che dopo un errore strutturale non punta più fino a fine stagione ed è stata la versione principale fino al 2026-11-20.
 
 Lo schema si confronta in backtest appaiati con lo stesso lavoratore senza supervisore: Kelly pieno (A) e quarto di Kelly (B_0.25). Il lavoratore può anche scegliere l'esito con tre regole (R1, R2, R3). Gli agenti di confronto usati nelle prime fasi del progetto (C0, C1, C2, D con ADWIN e Page-Hinkley, la puntata minima E, B_0.10) e la calibrazione che ha scritto i file congelati non fanno parte di questa versione.
+
+L'esperimento con un modello linguistico come lavoratore (DeepSeek) è sul branch `llm-deepseek` e non fa parte della tesi.
 
 Pacchetto importabile: `shk` (in `src/shk/`). Esperimenti: uno script per analisi in `scripts/`, che scrive
 `results/<nome>.csv` e, quando c'è, la figura `thesis/figures/<nome>.png`. L'elenco è in [Script e risultati](#script-e-risultati).
@@ -167,10 +185,34 @@ I due script leggono solo i CSV elencati in `results/MANIFEST.sha256` e non calc
 ## La tesi
 
 ```bash
-.venv/Scripts/python.exe scripts/build_tesi_latex.py
+.venv/Scripts/python.exe scripts/build_tesi_latex.py --source thesis/TESI_kellybench.md   # tesi finale
+.venv/Scripts/python.exe scripts/build_tesi_docx.py                                        # la stessa in Word
+.venv/Scripts/python.exe scripts/build_tesi_latex.py                                      # versione precedente, thesis/TESI.md
 ```
 
-Lo script converte `thesis/TESI.md` in `thesis/latex/TESI_unibo.tex`, con il frontespizio di `thesis/latex/frontespizio.tex`, e lo compila con [Tectonic](https://tectonic-typesetting.github.io/) in `thesis/latex/TESI_unibo.pdf` (`--tectonic PATH` se Tectonic non è nel PATH, `--tex-only` per scrivere solo il `.tex`). Se c'è, `thesis/latex/ringraziamenti.tex` viene aggiunto in fondo.
+Lo script converte il Markdown in `thesis/latex/<nome>_unibo.tex`, con il frontespizio di `thesis/latex/frontespizio_kellybench.tex` per la tesi finale (`thesis/latex/frontespizio.tex` per `TESI.md`), e lo compila con [Tectonic](https://tectonic-typesetting.github.io/) in `thesis/latex/<nome>_unibo.pdf` (`--tectonic PATH` se Tectonic non è nel PATH, `--tex-only` per scrivere solo il `.tex`). Per la tesi finale copia il PDF anche in `thesis/malservigi_federico_tesi.pdf`, il file consegnato. Se c'è, `thesis/latex/ringraziamenti.tex` viene aggiunto in fondo: è un file personale, non versionato, quindi senza di esso il PDF ricostruito non ha i ringraziamenti e non coincide byte per byte con quello consegnato.
+
+## La tesi finale: KellyBench
+
+Gli script della tesi finale sono nel gruppo `elo` di `scripts/reproduce_all.py`, tutti fra i passi lenti. Ogni stagione si gioca calibrando solo sulle precedenti, con l'Elo senza regola per le neopromosse (gli script impostano da sé `SHK_ELO_ENTRY=plain`). I file grezzi per stagione di `us_c45`, `us_c46` e `us_c47` vanno in `results/raw/`, che non è versionata.
+
+| Script | Che cosa fa | Capitolo |
+|---|---|---|
+| `us_c41_calibration.py` | Calibrazione senza il 2023-24: modello Elo-Davidson sulle stagioni 2000-01 → 2022-23, riferimento del supervisore, soglie e diagnosi | 4 |
+| `us_c41_test.py` | Il test sul 2023-24, la stagione di KellyBench, eseguito una volta, con il freno casuale e le stagioni ricostruite | 4 |
+| `us_c42_rolling.py` | Lo stesso test ripetuto su ogni stagione dal 2003-04 al 2023-24, calibrando sulle precedenti | 5 |
+| `us_c45_reparam.py` | «Riduce e riparametrizza»: dopo un errore strutturale il modello si ristima (esplorativo) | 5 |
+| `us_c44_traces.py` | Le 21 stagioni giornata per giornata (allarme, diagnosi, capitale) | 5 |
+| `us_c46_strong_refit.py` | I tre agenti della tesi: Kelly pieno, ristima a pesi uguali, ristima recente (λ = 1 sempre) | 5 |
+| `us_c47_random_refit.py` | Le ristime del supervisore contro ristime fatte in giorni scelti a caso | 5 |
+| `us_c48_synthetic_diagnosis.py` | La diagnosi su scenari sintetici in cui la risposta giusta è nota | 5 |
+| `us_c49_season_end_fit.py` | I parametri stimati a stagione finita, per controllare la direzione delle ristime | 5 |
+| `us_c50_diagnosis_value.py` | A che cosa serve distinguere un errore strutturale da un errore nei dati | 5 |
+| `us_c43_population.py` | La popolazione delle tre strategie con la dinamica del replicatore | 6 |
+| `us_c51_chapter2_checks.py` | Verifiche del capitolo 2: margine tolto con cinque metodi, intervallo di ĝ, falsi allarmi dell'ANOVA | 2 |
+| `us_c40_past_reference.py` | Riferimento e fit scelti guardando il passato, sulla versione precedente (esplorativo) | — |
+
+Figure: `scripts/tesi_kellybench_figures.py` (stagioni, 2016-17, 2020-21, popolazione) e `scripts/tesi_kellybench_schema_figure.py` (lo schema), in `thesis/figures/tesi_kb_*.png`.
 
 ## Stagione 2023-24 come in KellyBench
 

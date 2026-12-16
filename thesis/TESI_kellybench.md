@@ -1,4 +1,4 @@
-# Dalla rovina alla ricalibrazione: il framework Structural-Hybrid nella stagione di KellyBench
+# Dalla rovina alla ricalibrazione: una verifica di KellyBench con il framework Structural-Hybrid
 
 INDICE:
 - Abstract
